@@ -12,10 +12,6 @@
             padding: 0;
         }
 
-        .tippy-box {
-            font-size: clamp(8px, 2vw, 10px);
-        }
-
         .image-container {
             position: relative;
             width: 100%;
@@ -23,7 +19,7 @@
             margin: 0 auto;
         }
 
-        .image-container img {
+        .image-container > img {
             width: 100%;
             height: auto;
             display: block;
@@ -38,260 +34,189 @@
             pointer-events: none; /* This ensures clicks go through to SVG elements */
         }
 
-        .blocks-overlay rect.block {
+        .blocks-overlay .block {
             fill-opacity: .2;
             stroke-opacity: .5;
             pointer-events: auto; /* This ensures clicks are captured by rectangles */
         }
 
-        .blocks-overlay rect.block:hover {
+        .blocks-overlay .block:hover,
+        .blocks-overlay .block:focus-visible {
+            fill-opacity: .35;
             stroke-opacity: 1;
+            stroke-width: 3;
+            vector-effect: non-scaling-stroke;
             cursor: pointer;
+        }
+
+        :focus-visible {
+            outline: 3px solid #1b68be;
+            outline-offset: 2px;
         }
 
         #block-info-dialog {
-            width: 80%;
-            max-width: 600px;
-            max-height: 80vh;
-            border-radius: 8px;
-            border: 1px solid #ccc;
-            padding: 16px;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            box-sizing: border-box;
+            width: min(92%, 600px);
+            max-height: 90vh;
+            overflow: auto;
+            border-radius: 12px;
+            border: 1px solid #ccd5df;
+            box-shadow: 0 14px 50px rgba(16, 36, 56, .18);
+            color: #192b40;
+            padding: 0;
         }
 
-        #block-info-dialog button.close-button {
-            font-size: clamp(16px, 3vw, 20px);
-            position: absolute;
-            top: 8px;
-            right: 8px;
-            margin: 0;
-            border: 0;
-            background: 0 0;
-            padding: 0 4px;
-            cursor: pointer;
-            width: 24px;
-            height: 24px;
+        #block-info-dialog::backdrop { background: rgba(16, 31, 48, .5); }
+        header, footer {
+            position: sticky;
             display: flex;
             align-items: center;
-            justify-content: center;
+            gap: 12px;
+            padding: 8px 16px;
+            background: white;
         }
-
-        #block-info-dialog button.close-button:focus {
-            outline: 0;
-        }
-
-        #block-info-dialog button.close-button::after {
-            content: "╳";
-        }
-
-        #block-info-dialog button.copy-json-button {
-            font-size: clamp(8px, 2vw, 10px);
-            color: #bababa;
+        header { top: 0; border-bottom: 1px solid #e1e6ee; }
+        footer { bottom: 0; flex-wrap: wrap; border-top: 1px solid #e1e6ee; }
+        h1 { margin: 0; flex: 1; font-size: 17px; overflow-wrap: anywhere; }
+        button {
+            font: inherit;
+            font-size: 14px;
+            font-weight: 600;
             cursor: pointer;
-            position: absolute;
-            bottom: 8px;
-            right: 8px;
+            min-height: 44px;
+            padding: 8px 14px;
             border: 0;
-            background: 0 0;
-            padding: 4px 8px;
+            border-radius: 7px;
+            background: #134b82;
+            color: white;
         }
-
-        #block-info-dialog button.copy-json-button:hover {
-            color: #666;
-        }
-
-        #block-info-dialog button.copy-json-button:active {
-            color: #000;
-        }
-
-        #block-info-dialog h1 {
-            margin: 0 0 16px;
-            text-align: left;
-            font-size: clamp(14px, 3vw, 18px);
-            padding-right: 24px; /* Space for close button */
-        }
-
-        #block-info-dialog .text-content {
-            overflow-y: auto;
-            font-family: monospace;
+        button:hover { background: #0e3963; }
+        .close-button { width: 44px; font-size: 22px; background: #edf1f6; color: #192b40; }
+        .close-button:hover { background: #dbe6f1; }
+        .text-content, textarea {
+            font: 13px/1.55 ui-monospace, monospace;
             white-space: pre-wrap;
-            font-size: clamp(10px, 2vw, 14px);
-            max-height: 40vh;
-            margin-bottom: 16px;
+            overflow-wrap: anywhere;
+            padding: 16px;
+            margin: 0;
         }
-
-        #block-info-dialog .images {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 10px;
-            margin-top: 10px;
-            margin-bottom: 24px; /* Space for copy button */
-        }
-
-        #block-info-dialog .images img {
-            max-width: 45%;
-            height: auto;
-        }
-
-        @media screen and (max-width: 768px) {
-            #block-info-dialog {
-                width: 90%;
-            }
-
-            #block-info-dialog .images img {
-                max-width: 100%;
-            }
-        }
-
-        @media screen and (max-width: 480px) {
-            #block-info-dialog .text-content {
-                max-height: 30vh;
-            }
+        .text-content:empty, .images:empty { display: none; }
+        .images { display: grid; gap: 12px; padding: 16px; }
+        .images img { max-width: 100%; height: auto; margin: auto; }
+        textarea { width: 100%; box-sizing: border-box; }
+        [role=status] { font-size: 14px; }
+        @media (max-height: 360px) {
+            header, footer { position: static; }
         }
     </style>
   </head>
   <body>
     <div class="image-container">
-      <dialog id="block-info-dialog">
-        <button
-          class="close-button"
-          onclick="document.querySelector('#block-info-dialog').close()"
-        ></button>
-        <h1></h1>
-        <div class="text-content"></div>
+      <dialog id="block-info-dialog" aria-labelledby="block-title">
+        <header>
+          <h1 id="block-title"></h1>
+          <button type="button" class="close-button" aria-label="Close block details" autofocus>×</button>
+        </header>
+        <pre class="text-content"></pre>
         <div class="images"></div>
-        <button
-          class="copy-json-button"
-          onclick="navigator.clipboard.writeText(this.parentNode.dataset.blockJSON)">
-          copy block JSON
-        </button>
+        <textarea aria-label="Block JSON" rows="6" readonly hidden></textarea>
+        <footer>
+          <button type="button" class="copy-json-button">Copy block JSON</button>
+          <span role="status"></span>
+        </footer>
       </dialog>
-      <img
-        src="$image_data_url"
-        alt="Image"
-      />
-      <svg
-        class="blocks-overlay"
-        preserveAspectRatio="xMidYMid meet"
-      ></svg>
+      <img src="$image_data_url" alt="Document page" />
+      <svg class="blocks-overlay" preserveAspectRatio="xMidYMid meet" aria-label="Document blocks"></svg>
     </div>
-    <script src="https://unpkg.com/@popperjs/core@2"></script>
-    <script src="https://unpkg.com/tippy.js@6"></script>
+    <script type="application/json" id="blocks">$blocks_json</script>
     <script>
-      const f = () => {
-        const BLOCKS = $blocks_json;
-        const COLORS = $colors_json;
-        const BLOCK_TYPES = $block_types_json;
-        const blocksById = {};
-        const blockInfoDialog = document.querySelector("dialog#block-info-dialog");
+      const page = JSON.parse(document.getElementById("blocks").textContent).children?.[0];
+      const colors = $colors_json;
+      const types = $block_types_json;
+      const dialog = document.getElementById("block-info-dialog");
+      const overlay = document.querySelector(".blocks-overlay");
+      const images = dialog.querySelector(".images");
+      const statusText = dialog.querySelector('[role="status"]');
+      const fallback = dialog.querySelector("textarea");
+      let selected = null;
 
-        // Handle resizing for responsive SVG
-        function updateSVGSize() {
-          const image = document.querySelector('.image-container img');
-          const svg = document.querySelector('.blocks-overlay');
-
-          // Set SVG dimensions to match the displayed image size
-          svg.setAttribute('width', image.clientWidth);
-          svg.setAttribute('height', image.clientHeight);
+      dialog.querySelector(".close-button").addEventListener("click", () => dialog.close());
+      dialog.addEventListener("close", () => {
+        selected = null;
+        images.replaceChildren();
+        fallback.hidden = true;
+        fallback.value = "";
+        statusText.textContent = "";
+      });
+      dialog.querySelector(".copy-json-button").addEventListener("click", async () => {
+        const selection = selected;
+        const json = JSON.stringify(selection, null, 2);
+        try {
+          await navigator.clipboard.writeText(json);
+          if (selection !== selected || !dialog.open) return;
+          fallback.hidden = true;
+          statusText.textContent = "Copied.";
+        } catch {
+          // Embedded viewers may have no clipboard permission.
+          if (selection !== selected || !dialog.open) return;
+          fallback.hidden = false;
+          fallback.value = json;
+          statusText.textContent = "Copy the selected JSON manually.";
+          fallback.focus();
+          fallback.select();
         }
+      });
 
-        // Initialize and update on resize
-        window.addEventListener('resize', updateSVGSize);
-        window.addEventListener('load', updateSVGSize);
-
-        function blockTypeColor(blockType) {
-          return COLORS[BLOCK_TYPES[blockType] % COLORS.length];
+      function inspect(block, target) {
+        selected = block;
+        dialog.querySelector("h1").textContent = block.id + " (" + block.block_type + ")";
+        dialog.querySelector(".text-content").textContent = block.html ?? "";
+        images.replaceChildren();
+        for (const [id, data] of Object.entries(block.images ?? {})) {
+          const image = document.createElement("img");
+          image.src = "data:image/jpeg;base64," + data;
+          image.alt = "Extracted image " + id;
+          images.append(image);
         }
+        target.focus({ preventScroll: true });
+        dialog.showModal();
+        dialog.scrollTop = 0;
+      }
 
-        function traverseAndGenerateSVG(block) {
-          let svg = "";
-
-          if (block.polygon) {
-            const color = blockTypeColor(block.block_type);
-
-            // dollar signs are escaped because this files gets read into a template string
-            svg += `<rect id="$${block.id}"
-                                class="block type-$${block.block_type}"
-                                data-type="$${block.block_type}"
-                                x="$${block.polygon[0][0]}" y="$${block.polygon[0][1]}"
-                                width="$${
-                                  block.polygon[1][0] - block.polygon[0][0]
-                                }"
-                                height="$${
-                                  block.polygon[3][1] - block.polygon[1][1]
-                                }"
-                                fill=$${color} stroke=$${color}>
-                          </rect>`;
-
-            blocksById[block.id] = block;
-          }
-
-          if (Array.isArray(block.children) && block.children.length > 0) {
-            block.children.forEach((child) => {
-              svg += traverseAndGenerateSVG(child);
-            });
-          }
-
-          return svg;
-        }
-
-        if (Object.keys(BLOCKS).length == 0) {
-          // bail out if no blocks
-          return;
-        }
-
-        const [vbWidth, vbHeight] = BLOCKS.children[0].polygon[2];
-        document
-            .querySelector("svg")
-            .setAttribute("viewBox", `0 0 $${vbWidth} $${vbHeight}`);
-
-        const blocksOverlay = document.querySelector(".blocks-overlay");
-        blocksOverlay.innerHTML = traverseAndGenerateSVG(BLOCKS.children[0]);
-
-        // Initialize tippy with responsive settings
-        tippy("rect.block", {
-            content: (block) => block.getAttribute("data-type"),
-            placement: "top-start",
-            arrow: false,
-            offset: [0, 5],
-            maxWidth: 200,
-        });
-
-        blocksOverlay.addEventListener("click", (event) => {
-            if (event.target.tagName !== "rect") return;
-
-            const blockId = event.target.id;
-            const block = blocksById[blockId];
-
-            blockInfoDialog.querySelector("h1").innerHTML = `
-              $${blockId} <span style="color: $${blockTypeColor(block.block_type)}">($${block.block_type})</span>
-            `;
-            blockInfoDialog.querySelector(".text-content").textContent = block.html;
-
-            blockInfoDialog.dataset.blockJSON = JSON.stringify(block, null, 2);
-
-            if (block.images) {
-                const imagesDiv = blockInfoDialog.querySelector(".images");
-                imagesDiv.innerHTML = "";
-                for ([id, image] of Object.entries(block.images)) {
-                  const img = document.createElement("img");
-                  img.src = "data:image/jpeg;base64," + image;
-                  imagesDiv.appendChild(img);
-                }
+      const svgNS = "http://www.w3.org/2000/svg";
+      function drawBlock(block) {
+        if (block.polygon?.length >= 3) {
+          const shape = document.createElementNS(svgNS, "polygon");
+          const color = colors[types[block.block_type] % colors.length] ?? colors[0];
+          shape.classList.add("block");
+          shape.setAttribute("points", block.polygon.map(point => point.join(",")).join(" "));
+          shape.setAttribute("fill", color);
+          shape.setAttribute("stroke", color);
+          shape.setAttribute("role", "button");
+          shape.setAttribute("tabindex", "0");
+          const title = document.createElementNS(svgNS, "title");
+          title.textContent = block.block_type + " " + block.id;
+          shape.setAttribute("aria-label", title.textContent);
+          shape.append(title);
+          shape.addEventListener("click", () => inspect(block, shape));
+          shape.addEventListener("keydown", event => {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              if (!event.repeat) inspect(block, shape);
             }
-            blockInfoDialog.showModal();
-        });
+          });
+          overlay.append(shape);
+        }
+        for (const child of block.children ?? []) drawBlock(child);
+      }
 
-        // Initial sizing
-        updateSVGSize();
-      };
-
-      // Run the function when DOM is loaded
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', f);
-      } else {
-        f();
+      // CSS scales the SVG and the page image together, without resize handlers.
+      if (page?.polygon?.length >= 3) {
+        const xs = page.polygon.map(point => point[0]);
+        const ys = page.polygon.map(point => point[1]);
+        const x = Math.min(...xs), y = Math.min(...ys);
+        overlay.setAttribute("viewBox", [x, y, Math.max(...xs) - x, Math.max(...ys) - y].join(" "));
+        drawBlock(page);
       }
     </script>
   </body>

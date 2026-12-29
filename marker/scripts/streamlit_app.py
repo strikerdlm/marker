@@ -142,7 +142,7 @@ def pillow_image_to_base64_string(img: Image) -> str:
     return base64.b64encode(buffered.getvalue()).decode("utf-8")
 
 
-def block_display(image: Image, blocks: dict | None = None, dpi=96):
+def block_display(image: Image, blocks: dict | str | None = None, dpi=96):
     if blocks is None:
         blocks = {}
 
@@ -150,10 +150,13 @@ def block_display(image: Image, blocks: dict | None = None, dpi=96):
         'data:image/jpeg;base64,' + pillow_image_to_base64_string(image)
     )
 
+    # A block can contain arbitrary document text, including closing script tags.
+    blocks_json = blocks if isinstance(blocks, str) else json.dumps(blocks)
     template_values = {
         "image_data_url": image_data_url,
         "image_width": image.width, "image_height": image.height,
-        "blocks_json": blocks, "colors_json": json.dumps(COLORS),
+        "blocks_json": blocks_json.replace("<", "\\u003c"),
+        "colors_json": json.dumps(COLORS),
         "block_types_json": json.dumps({
             bt.name: i for i, bt in enumerate(BlockTypes)
         })
